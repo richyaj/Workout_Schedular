@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Workout Manager — Home</title>
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body { background: #111; color: #fff; font-family: Arial, Helvetica, sans-serif; }
+      /* Make iframe fill the viewport */
+      #workoutFrame { width: 100%; height: 100vh; border: 0; display: block; }
+      /* Small fallback container shown when iframe isn't available */
+      .fallback { display: none; padding: 40px; text-align: center; }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </head>
+  <body>
+    <iframe id="workoutFrame" src="workoutPro.html" title="Workout Pro"></iframe>
+
+    <noscript>
+      <div class="fallback">
+        <h2>JavaScript is disabled</h2>
+        <p>Open the workout manually: <a href="workoutPro.html">workoutPro.html</a></p>
+      </div>
+    </noscript>
+  </body>
+</html>
