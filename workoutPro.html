@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Workout Manager Pro</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff; 
+    min-height: 100vh;
+  }
+  
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  
+  .header h1 {
+    font-size: 3em;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  }
+  
+  .header p {
+    font-size: 1.2em;
+    opacity: 0.9;
+  }
+  
+  .screen {
+    display: none;
+    animation: fadeIn 0.5s ease-in;
+  }
+  
+  .screen.active {
+    display: block;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  /* Home Screen Styles */
+  .workout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+  
+  .workout-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 25px;
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+  
+  .workout-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  
+  .workout-card h3 {
+    font-size: 1.5em;
+    margin-bottom: 10px;
+  }
+  
+  .workout-info {
+    margin-bottom: 20px;
+    opacity: 0.8;
+  }
+  
+  .workout-actions {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+    color: white;
+  }
+  
+  .btn-secondary {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  
+  .btn-success {
+    background: linear-gradient(45deg, #00b894, #00a085);
+    color: white;
+  }
+  
+  .btn-danger {
+    background: linear-gradient(45deg, #e17055, #d63031);
+    color: white;
+  }
+  
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  }
+  
+  .add-workout-btn {
+    background: linear-gradient(45deg, #74b9ff, #0984e3);
+    color: white;
+    border: 2px dashed rgba(255,255,255,0.3);
+    font-size: 1.2em;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  /* Editor Styles */
+  .editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 10px;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  
+  .form-control {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-size: 1em;
+  }
+  
+  .form-control::placeholder {
+    color: rgba(255,255,255,0.6);
+  }
+  
+  .exercise-list {
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  
+  .exercise-item {
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+  }
+  
+  .exercise-item:hover {
+    background: rgba(255,255,255,0.2);
+  }
+  
+  .exercise-info {
+    flex: 1;
+  }
+  
+  .exercise-actions {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .btn-small {
+    padding: 8px 12px;
+    font-size: 0.9em;
+  }
+  
+  /* Workout Screen Styles */
+  .workout-container {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+  }
+  
+  .workout-main {
+    flex: 1;
+    text-align: center;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 30px;
+  }
+  
+  .workout-sidebar {
+    flex: 0 0 300px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 20px;
+  }
+  
+  .timeline {
+    display: flex;
+    margin: 20px 0;
+    height: 60px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  
+  .segment {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7em;
+    cursor: pointer;
+    color: white;
+    border-right: 1px solid rgba(255,255,255,0.2);
+    padding: 2px;
+    transition: all 0.3s ease;
+  }
+  
+  .segment:hover {
+    background: rgba(255,255,255,0.1) !important;
+  }
+  
+  .segment span {
+    font-size: 0.65em;
+    opacity: 0.8;
+  }
+  
+  .work {
+    background: linear-gradient(135deg, #00b894, #00a085);
+  }
+  
+  .rest {
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+  }
+  
+  .current {
+    outline: 3px solid #fdcb6e;
+    outline-offset: -3px;
+    transform: scale(1.05);
+  }
+  
+  #timer {
+    font-size: 4em;
+    margin: 30px 0;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  }
+  
+  #status {
+    font-size: 1.8em;
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+  
+  #exerciseTitle {
+    font-size: 2em;
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+  
+  .exercise-image {
+    max-width: 100%;
+    max-height: 300px;
+    border-radius: 15px;
+    margin: 20px 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  
+  .preview-box {
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  
+  .preview-box h4 {
+    margin-bottom: 15px;
+    font-size: 1.2em;
+  }
+  
+  .next-image {
+    width: 100%;
+    max-height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.8);
+    backdrop-filter: blur(5px);
+  }
+  
+  .modal-content {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    margin: 5% auto;
+    padding: 30px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 500px;
+    color: white;
+  }
+  
+  .close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  
+  .close:hover {
+    color: white;
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .workout-container {
+      flex-direction: column;
+    }
+    
+    .workout-sidebar {
+      flex: none;
+    }
+    
+    .header h1 {
+      font-size: 2em;
+    }
+    
+    #timer {
+      font-size: 3em;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Home Screen -->
+<div id="homeScreen" class="screen active">
+  <div class="container">
+    <div class="header">
+      <h1>💪 Workout Manager Pro</h1>
+      <p>Create, edit, and track your custom workout sessions</p>
+    </div>
+    
+    <div class="workout-grid" id="workoutGrid">
+      <!-- Workouts will be populated here -->
+    </div>
+  </div>
+</div>
+
+<!-- Editor Screen -->
+<div id="editorScreen" class="screen">
+  <div class="container">
+    <div class="editor-header">
+      <h2 id="editorTitle">Create New Workout</h2>
+      <div>
+        <button class="btn btn-secondary" onclick="showHomeScreen()">← Back</button>
+        <button class="btn btn-success" onclick="saveWorkout()">💾 Save Workout</button>
+      </div>
+    </div>
+    
+    <div class="form-group">
+      <label for="workoutName">Workout Name</label>
+      <input type="text" id="workoutName" class="form-control" placeholder="Enter workout name...">
+    </div>
+    
+    <div class="form-group">
+      <label for="workoutDescription">Description</label>
+      <input type="text" id="workoutDescription" class="form-control" placeholder="Brief description of the workout...">
+    </div>
+    
+    <div class="form-group">
+      <label>Workout Settings</label>
+      <div style="display: flex; gap: 20px; margin-top: 10px;">
+        <div>
+          <label for="workDuration">Work Duration (seconds)</label>
+          <input type="number" id="workDuration" class="form-control" value="30" min="5" max="300">
+        </div>
+        <div>
+          <label for="restDuration">Rest Duration (seconds)</label>
+          <input type="number" id="restDuration" class="form-control" value="10" min="5" max="120">
+        </div>
+        <div>
+          <label for="rounds">Rounds</label>
+          <input type="number" id="rounds" class="form-control" value="3" min="1" max="10">
+        </div>
+      </div>
+    </div>
+    
+    <div class="exercise-list">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3>Exercises</h3>
+        <button class="btn btn-primary" onclick="addExercise()">+ Add Exercise</button>
+      </div>
+      <div id="exercisesList">
+        <!-- Exercises will be populated here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Workout Screen -->
+<div id="workoutScreen" class="screen">
+  <div class="container">
+    <div class="editor-header">
+      <h2 id="workoutScreenTitle">Workout Session</h2>
+      <button class="btn btn-secondary" onclick="showHomeScreen()">← Back to Home</button>
+    </div>
+    
+    <div id="timeline" class="timeline"></div>
+    
+    <div class="workout-container">
+      <div class="workout-main">
+        <h2 id="round"></h2>
+        <div id="exerciseTitle"></div>
+        <div id="status"></div>
+        <div id="timer">00:30</div>
+        <div style="margin: 20px 0;">
+          <button id="startBtn" class="btn btn-primary" onclick="startWorkout()">🚀 Start Workout</button>
+          <button id="pauseBtn" class="btn btn-secondary" onclick="pauseWorkout()" style="display:none;">⏸️ Pause</button>
+          <button id="resumeBtn" class="btn btn-success" onclick="resumeWorkout()" style="display:none;">▶️ Resume</button>
+        </div>
+        <img id="exerciseImage" class="exercise-image" src="" alt="Exercise">
+      </div>
+      
+      <div class="workout-sidebar">
+        <div id="previewBox" class="preview-box" style="display:none;">
+          <h4>🔥 Next Up</h4>
+          <div id="nextTitle"></div>
+          <img id="nextImage" class="next-image" src="" alt="Next Exercise">
+        </div>
+        
+        <div class="preview-box">
+          <h4>📊 Progress</h4>
+          <div id="progressInfo">
+            <p>Round: <span id="currentRound">1</span> of <span id="totalRounds">3</span></p>
+            <p>Exercise: <span id="currentExercise">1</span> of <span id="totalExercises">10</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Exercise Modal -->
+<div id="exerciseModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeExerciseModal()">&times;</span>
+    <h3 id="modalTitle">Add Exercise</h3>
+    <div class="form-group">
+      <label for="exerciseName">Exercise Name</label>
+      <input type="text" id="exerciseName" class="form-control" placeholder="e.g., Superman Hold">
+    </div>
+    <div class="form-group">
+      <label for="exerciseImage">Image URL</label>
+      <input type="url" id="exerciseImage" class="form-control" placeholder="https://...">
+    </div>
+    <div style="margin-top: 20px;">
+      <button class="btn btn-success" onclick="saveExercise()">💾 Save Exercise</button>
+      <button class="btn btn-secondary" onclick="closeExerciseModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Audio -->
+<audio id="beep" preload="auto">
+  <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmsbBSaG0PHOeioFKXzJ8N2QQAoUY7js6qhUIAg2p+PwtmESBSiHzPLKdyMHN3/L8N2QQAoUYrfr7KdRFQu8HFo6JkQ/mNv0w3YiBTiS3/LLeioFN3/L8N2QQAoUYrfr7KdRFQxkKGVFQHN0dndHapvI8tp5DQcLT67e9LRYGgcyj9nyxnkmBhNvx+Hev3MjByJ1xN3RRjAFmjUAk2UcBh91V2qXz6aFWzw9VJ20oZShBjSKzuzUeioFJH/K8N2QQAoUYbbr7KhVFApDnN/2RGwdBS2N2/LDeiwFJHzH8d2RQgoTXrTp7KhVFApCnN/zRWshBSuQ3fDKfSsEJXzE8N2QQAoUYrbr7KhVFApCnN/zR2skBCmK2/LLeSsEJYTH8N2QQAoRYbbr7KhVFApCnN/zR2siBCmL2/LLeSsEJYTH8N2QQAoRYbbr7KhVFApCnN/zR2siBSiM2/LLeSoEJoXH8N2QQAoQYbbr7KhVFAtBm+P2v3EhBSSG1fPTgiwGJIPE8N2RQgoTXrTq7KhVFQpBnODzR2weCSmG1PfTgywFJYLE8N2RQgoTXrTq7KhVFQpCmeLxfB8" type="audio/wav">
+</audio>
+<audio id="musicWork" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop></audio>
+<audio id="musicRest" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" loop></audio>
+
+<script>
+// Default workout data
+const defaultWorkouts = {
+  'core-back': {
+    id: 'core-back',
+    name: 'Core & Back Workout',
+    description: 'Strengthen your core and back muscles',
+    workDuration: 30,
+    restDuration: 10,
+    rounds: 3,
+    exercises: [
+      { title: "Superman Hold", image: "https://images.squarespace-cdn.com/content/v1/5d24e9a767b6020001f9fb3a/1598545930403-JVZAYPI8TVWXZXEEVIMP/Supermans.gif?format=2500w" },
+      { title: "Forearm Plank", image: "https://cdn.yogajournal.com/wp-content/uploads/2022/01/Forearm-Plank_Andrew-Clark.jpg?crop=535:301&width=1070&enable=upscale" },
+      { title: "Bird Dog (Right Arm + Left Leg)", image: "https://res.cloudinary.com/peloton-cycle/image/fetch//https://downloads.ctfassets.net/6ilvqec50fal/68dOp88XExeNxmYqbPcnx/e3086893906fa50b493a3d1062a3ac63/Bird_Dog_Crunch.gif" },
+      { title: "Bird Dog (Left Arm + Right Leg)", image: "https://res.cloudinary.com/peloton-cycle/image/fetch//https://downloads.ctfassets.net/6ilvqec50fal/68dOp88XExeNxmYqbPcnx/e3086893906fa50b493a3d1062a3ac63/Bird_Dog_Crunch.gif" },
+      { title: "Side Plank (Right)", image: "https://media1.popsugar-assets.com/files/thumbor/UVkEMAvAxuoEy9sjwBocvu3OUhM/fit-in/1024x1024/filters:format_auto-!!-:strip_icc-!!-/2020/06/29/850/n/1922729/9476b99225948726_IMB_mMKkGV/i/Side-Plank.GIF" },
+      { title: "Side Plank (Left)", image: "https://media1.popsugar-assets.com/files/thumbor/UVkEMAvAxuoEy9sjwBocvu3OUhM/fit-in/1024x1024/filters:format_auto-!!-:strip_icc-!!-/2020/06/29/850/n/1922729/9476b99225948726_IMB_mMKkGV/i/Side-Plank.GIF" },
+      { title: "Reverse Snow Angels", image: "https://i0.wp.com/post.healthline.com/wp-content/uploads/2021/02/400x400_Bodyweight_Back_Exercises_Reverse_Snow_Angel.gif?h=840" },
+      { title: "Dead Bug", image: "https://media1.popsugar-assets.com/files/thumbor/FR-Y0ikSrHf8z4iTwISvGNbkK7o/fit-in/1024x1024/filters:format_auto-!!-:strip_icc-!!-/2020/08/19/692/n/1922729/aac886da61c8d74b_IMB_oFOMHl/i/Dead-Bug.GIF" },
+      { title: "Glute Bridge Hold", image: "https://images-prod.healthline.com/hlcmsresource/images/topic_centers/Fitness-Exercise/648x364_5_Glute_Bridge_Variations_Legs_Pointed_Outwards.gif" },
+      { title: "Hollow Body Hold", image: "https://res.cloudinary.com/peloton-cycle/image/fetch/f_auto,c_limit,w_1920,q_90/https://images.ctfassets.net/6ilvqec50fal/2UwZp8tGL5VUzyAJwWgNVJ/5ed6b3c8a3b6e2feb22db455edc8ea41/hollowbody_andyspeer.png" }
+    ]
+  }
+};
+
+// Global variables
+let workouts = {};
+let currentWorkout = null;
+let currentEditingWorkout = null;
+let editingExerciseIndex = -1;
+let schedule = [];
+let currentSegmentIndex = 0;
+let timeLeft = 30;
+let interval = null;
+let paused = false;
+let isRest = false;
+
+// Initialize app
+function init() {
+  loadWorkouts();
+  renderWorkouts();
+  showHomeScreen();
+}
+
+// Data management
+function loadWorkouts() {
+  const saved = Object.keys(defaultWorkouts);
+  if (saved.length === 0) {
+    workouts = { ...defaultWorkouts };
+    saveWorkouts();
+  } else {
+    workouts = { ...defaultWorkouts };
+  }
+}
+
+function saveWorkouts() {
+  // In a real app, this would save to localStorage or a backend
+  console.log('Workouts saved:', workouts);
+}
+
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}
+
+// UI Management
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+function showHomeScreen() {
+  showScreen('homeScreen');
+  renderWorkouts();
+}
+
+function showEditorScreen(workoutId = null) {
+  showScreen('editorScreen');
+  if (workoutId) {
+    currentEditingWorkout = workouts[workoutId];
+    document.getElementById('editorTitle').textContent = 'Edit Workout';
+    populateEditor(currentEditingWorkout);
+  } else {
+    currentEditingWorkout = null;
+    document.getElementById('editorTitle').textContent = 'Create New Workout';
+    clearEditor();
+  }
+}
+
+function showWorkoutScreen(workoutId) {
+  currentWorkout = workouts[workoutId];
+  showScreen('workoutScreen');
+  document.getElementById('workoutScreenTitle').textContent = currentWorkout.name;
+  document.getElementById('totalRounds').textContent = currentWorkout.rounds;
+  document.getElementById('totalExercises').textContent = currentWorkout.exercises.length;
+  resetWorkoutState();
+}
+
+// Render functions
+function renderWorkouts() {
+  const grid = document.getElementById('workoutGrid');
+  grid.innerHTML = '';
+  
+  // Add workout cards
+  Object.values(workouts).forEach(workout => {
+    const card = document.createElement('div');
+    card.className = 'workout-card';
+    card.innerHTML = `
+      <h3>${workout.name}</h3>
+      <div class="workout-info">
+        <p>📝 ${workout.description}</p>
+        <p>🔥 ${workout.exercises.length} exercises • ${workout.rounds} rounds</p>
+        <p>⏱️ ${workout.workDuration}s work / ${workout.restDuration}s rest</p>
+      </div>
+      <div class="workout-actions">
+        <button class="btn btn-primary" onclick="showWorkoutScreen('${workout.id}')">🚀 Start</button>
+        <button class="btn btn-secondary" onclick="showEditorScreen('${workout.id}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-small" onclick="deleteWorkout('${workout.id}')">🗑️</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  
+  // Add "Create New" card
+  const addCard = document.createElement('div');
+  addCard.className = 'workout-card add-workout-btn';
+  addCard.innerHTML = `
+    <div style="font-size: 3em;">➕</div>
+    <div>Create New Workout</div>
+  `;
+  addCard.onclick = () => showEditorScreen();
+  grid.appendChild(addCard);
+}
+
+function populateEditor(workout) {
+  document.getElementById('workoutName').value = workout.name;
+  document.getElementById('workoutDescription').value = workout.description;
+  document.getElementById('workDuration').value = workout.workDuration;
+  document.getElementById('restDuration').value = workout.restDuration;
+  document.getElementById('rounds').value = workout.rounds;
+  renderExercises();
+}
+
+function clearEditor() {
+  document.getElementById('workoutName').value = '';
+  document.getElementById('workoutDescription').value = '';
+  document.getElementById('workDuration').value = 30;
+  document.getElementById('restDuration').value = 10;
+  document.getElementById('rounds').value = 3;
+  currentEditingWorkout = {
+    id: null,
+    name: '',
+    description: '',
+    workDuration: 30,
+    restDuration: 10,
+    rounds: 3,
+    exercises: []
+  };
+  renderExercises();
+}
+
+function renderExercises() {
+  const list = document.getElementById('exercisesList');
+  if (!currentEditingWorkout || !currentEditingWorkout.exercises) {
+    list.innerHTML = '<p style="text-align: center; opacity: 0.7;">No exercises added yet. Click "Add Exercise" to get started!</p>';
+    return;
+  }
+  
+  list.innerHTML = '';
+  currentEditingWorkout.exercises.forEach((exercise, index) => {
+    const item = document.createElement('div');
+    item.className = 'exercise-item';
+    item.innerHTML = `
+      <div class="exercise-info">
+        <strong>${exercise.title}</strong>
+        ${exercise.image ? '<br><small>📷 Image attached</small>' : '<br><small>❌ No image</small>'}
+      </div>
+      <div class="exercise-actions">
+        <button class="btn btn-secondary btn-small" onclick="editExercise(${index})">✏️ Edit</button>
+        <button class="btn btn-danger btn-small" onclick="removeExercise(${index})">🗑️</button>
+        <button class="btn btn-secondary btn-small" onclick="moveExercise(${index}, -1)" ${index === 0 ? 'disabled' : ''}>⬆️</button>
+        <button class="btn btn-secondary btn-small" onclick="moveExercise(${index}, 1)" ${index === currentEditingWorkout.exercises.length - 1 ? 'disabled' : ''}>⬇️</button>
+      </div>
+    `;
+    list.appendChild(item);
+  });
+}
+
+// Exercise management
+function addExercise() {
+  editingExerciseIndex = -1;
+  document.getElementById('modalTitle').textContent = 'Add Exercise';
+  document.getElementById('exerciseName').value = '';
+  document.getElementById('exerciseImage').value = '';
+  document.getElementById('exerciseModal').style.display = 'block';
+}
+
+function editExercise(index) {
+  editingExerciseIndex = index;
+  const exercise = currentEditingWorkout.exercises[index];
+  document.getElementById('modalTitle').textContent = 'Edit Exercise';
+  document.getElementById('exerciseName').value = exercise.title;
+  document.getElementById('exerciseImage').value = exercise.image || '';
+  document.getElementById('exerciseModal').style.display = 'block';
+}
+
+function saveExercise() {
+  const name = document.getElementById('exerciseName').value.trim();
+  const image = document.getElementById('exerciseImage').value.trim();
+  
+  if (!name) {
+    alert('Please enter an exercise name');
+    return;
+  }
+  
+  const exercise = { title: name, image: image };
+  
+  if (!currentEditingWorkout.exercises) {
+    currentEditingWorkout.exercises = [];
+  }
+  
+  if (editingExerciseIndex === -1) {
+    currentEditingWorkout.exercises.push(exercise);
+  } else {
+    currentEditingWorkout.exercises[editingExerciseIndex] = exercise;
+  }
+  
+  renderExercises();
+  closeExerciseModal();
+}
+
+function removeExercise(index) {
+  if (confirm('Are you sure you want to remove this exercise?')) {
+    currentEditingWorkout.exercises.splice(index, 1);
+    renderExercises();
+  }
+}
+
+function moveExercise(index, direction) {
+  const newIndex = index + direction;
+  if (newIndex < 0 || newIndex >= currentEditingWorkout.exercises.length) return;
+  
+  const exercises = currentEditingWorkout.exercises;
+  const temp = exercises[index];
+  exercises[index] = exercises[newIndex];
+  exercises[newIndex] = temp;
+  
+  renderExercises();
+}
+
+function closeExerciseModal() {
+  document.getElementById('exerciseModal').style.display = 'none';
+}
+
+// Workout management
+function saveWorkout() {
+  const name = document.getElementById('workoutName').value.trim();
+  const description = document.getElementById('workoutDescription').value.trim();
+  const workDuration = parseInt(document.getElementById('workDuration').value);
+  const restDuration = parseInt(document.getElementById('restDuration').value);
+  const rounds = parseInt(document.getElementById('rounds').value);
+  
+  if (!name) {
+    alert('Please enter a workout name');
+    return;
+  }
+  
+  if (!currentEditingWorkout.exercises || currentEditingWorkout.exercises.length === 0) {
+    alert('Please add at least one exercise');
+    return;
+  }
+  
+  const workout = {
+    id: currentEditingWorkout.id || generateId(),
+    name,
+    description,
+    workDuration,
+    restDuration,
+    rounds,
+    exercises: [...currentEditingWorkout.exercises]
+  };
+  
+  workouts[workout.id] = workout;
+  saveWorkouts();
+  showHomeScreen();
+}
+
+function deleteWorkout(workoutId) {
+  const workout = workouts[workoutId];
+  if (confirm(`Are you sure you want to delete "${workout.name}"?`)) {
+    delete workouts[workoutId];
+    saveWorkouts();
+    renderWorkouts();
+  }
+}
+
+// Workout execution
+function buildSchedule() {
+  schedule = [];
+  let startTime = 0;
+  
+  for (let r = 1; r <= currentWorkout.rounds; r++) {
+    for (let i = 0; i < currentWorkout.exercises.length; i++) {
+      // Add rest period before each exercise (except the very first one)
+      if (!(r === 1 && i === 0)) {
+        schedule.push({
+          type: "rest",
+          name: "Rest",
+          duration: currentWorkout.restDuration,
+          start: startTime,
+          round: r,
+          index: i
+        });
+        startTime += currentWorkout.restDuration;
+      }
+      
+      // Add work period
+      schedule.push({
+        type: "work",
+        name: currentWorkout.exercises[i].title,
+        duration: currentWorkout.workDuration,
+        start: startTime,
+        round: r,
+        index: i
+      });
+      startTime += currentWorkout.workDuration;
+    }
+    
+    // Add longer rest between rounds (except after the last round)
+    if (r < currentWorkout.rounds) {
+      schedule.push({
+        type: "rest",
+        name: "Round Break",
+        duration: 60,
+        start: startTime,
+        round: r,
+        index: currentWorkout.exercises.length
+      });
+      startTime += 60;
+    }
+  }
+}
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${s < 10 ? '0' : ''}${s}`;
+}
+
+function renderTimeline() {
+  const timeline = document.getElementById("timeline");
+  timeline.innerHTML = "";
+  
+  schedule.forEach((seg, idx) => {
+    const segDiv = document.createElement("div");
+    segDiv.className = `segment ${seg.type}`;
+    segDiv.style.flex = seg.duration;
+    segDiv.innerHTML = `${seg.name}<br><span>${formatTime(seg.start)}</span>`;
+    segDiv.onclick = () => jumpToSegment(idx);
+    timeline.appendChild(segDiv);
+  });
+}
+
+function highlightSegment(idx) {
+  const segments = document.querySelectorAll(".segment");
+  segments.forEach(s => s.classList.remove("current"));
+  if (segments[idx]) segments[idx].classList.add("current");
+}
+
+function jumpToSegment(idx) {
+  clearInterval(interval);
+  currentSegmentIndex = idx;
+  const seg = schedule[idx];
+  timeLeft = seg.duration;
+  updateUI();
+  updateProgressInfo();
+  isRest = seg.type === "rest";
+  
+  if (!paused && document.getElementById('startBtn').style.display === 'none') {
+    if (isRest) playRestMusic(); else playWorkMusic();
+    interval = setInterval(timerTick, 1000);
+  }
+}
+
+function startWorkout() {
+  buildSchedule();
+  renderTimeline();
+  document.getElementById("startBtn").style.display = "none";
+  document.getElementById("pauseBtn").style.display = "inline-block";
+  currentSegmentIndex = 0;
+  jumpToSegment(0);
+  paused = false;
+}
+
+function pauseWorkout() {
+  clearInterval(interval);
+  paused = true;
+  stopAllMusic();
+  document.getElementById("pauseBtn").style.display = "none";
+  document.getElementById("resumeBtn").style.display = "inline-block";
+}
+
+function resumeWorkout() {
+  paused = false;
+  if (isRest) playRestMusic(); else playWorkMusic();
+  interval = setInterval(timerTick, 1000);
+  document.getElementById("resumeBtn").style.display = "none";
+  document.getElementById("pauseBtn").style.display = "inline-block";
+}
+
+function timerTick() {
+  timeLeft--;
+  
+  if (timeLeft <= 3 && timeLeft > 0) {
+    playBeep();
+  }
+  
+  if (timeLeft <= 0) {
+    currentSegmentIndex++;
+    if (currentSegmentIndex >= schedule.length) {
+      clearInterval(interval);
+      document.getElementById("status").innerHTML = "🎉 Workout Complete! 🎉";
+      document.getElementById("timer").textContent = "00:00";
+      document.getElementById("pauseBtn").style.display = "none";
+      document.getElementById("previewBox").style.display = "none";
+      return;
+    }
+    jumpToSegment(currentSegmentIndex);
+    return;
+  }
+  
+  updateTimer();
+}
+
+function updateUI() {
+  highlightSegment(currentSegmentIndex);
+  const seg = schedule[currentSegmentIndex];
+  
+  document.getElementById("round").textContent = `Round ${seg.round} of ${currentWorkout.rounds}`;
+  document.getElementById("exerciseTitle").textContent = seg.name;
+  
+  if (seg.type === "work") {
+    const exercise = currentWorkout.exercises[seg.index];
+    document.getElementById("exerciseImage").src = exercise?.image || "";
+    document.getElementById("status").innerHTML = "💪 WORK";
+    document.getElementById("status").style.color = "#00b894";
+    
+    // Hide preview during work
+    document.getElementById("previewBox").style.display = "none";
+  } else {
+    document.getElementById("exerciseImage").src = "https://media4.giphy.com/media/zyjCXPXNo39i0CB467/giphy.gif";
+    document.getElementById("status").innerHTML = "😴 REST";
+    document.getElementById("status").style.color = "#74b9ff";
+    
+    // Show next exercise preview
+    const nextSeg = schedule[currentSegmentIndex + 1];
+    if (nextSeg && nextSeg.type === "work") {
+      const nextExercise = currentWorkout.exercises[nextSeg.index];
+      document.getElementById("nextTitle").textContent = nextSeg.name;
+      document.getElementById("nextImage").src = nextExercise?.image || "";
+      document.getElementById("previewBox").style.display = "block";
+    } else if (nextSeg && nextSeg.name === "Round Break") {
+      document.getElementById("nextTitle").textContent = "Round Break";
+      document.getElementById("nextImage").src = "https://media4.giphy.com/media/zyjCXPXNo39i0CB467/giphy.gif";
+      document.getElementById("previewBox").style.display = "block";
+    } else {
+      document.getElementById("previewBox").style.display = "none";
+    }
+  }
+  
+  updateTimer();
+}
+
+function updateTimer() {
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+  document.getElementById("timer").textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+
+function playWorkMusic() {
+  stopAllMusic();
+  document.getElementById("musicWork").play();
+}
+
+function playRestMusic() {
+  stopAllMusic();
+  document.getElementById("musicRest").play();
+}
+
+function stopAllMusic() {
+  document.getElementById("musicWork").pause();
+  document.getElementById("musicRest").pause();
+}
+
+function updateProgressInfo() {
+  const seg = schedule[currentSegmentIndex];
+  document.getElementById("currentRound").textContent = seg.round;
+  
+  // Calculate current exercise number
+  let exerciseNumber = 1;
+  for (let i = 0; i <= currentSegmentIndex; i++) {
+    if (schedule[i].type === "work" && schedule[i].round === seg.round) {
+      if (i === currentSegmentIndex) {
+        exerciseNumber = schedule[i].index + 1;
+        break;
+      }
+    }
+  }
+  
+  if (seg.type === "work") {
+    document.getElementById("currentExercise").textContent = seg.index + 1;
+  } else {
+    // During rest, show the upcoming exercise number
+    const nextWorkSegment = schedule.slice(currentSegmentIndex + 1).find(s => s.type === "work");
+    if (nextWorkSegment) {
+      document.getElementById("currentExercise").textContent = nextWorkSegment.index + 1;
+    }
+  }
+}
+
+function resetWorkoutState() {
+  clearInterval(interval);
+  currentSegmentIndex = 0;
+  timeLeft = currentWorkout.workDuration;
+  paused = false;
+  
+  document.getElementById("startBtn").style.display = "inline-block";
+  document.getElementById("pauseBtn").style.display = "none";
+  document.getElementById("resumeBtn").style.display = "none";
+  document.getElementById("previewBox").style.display = "none";
+  
+  document.getElementById("timer").textContent = "00:30";
+  document.getElementById("status").innerHTML = "Ready to start!";
+  document.getElementById("status").style.color = "#fff";
+  document.getElementById("exerciseTitle").textContent = "Press Start to begin";
+  document.getElementById("round").textContent = `${currentWorkout.exercises.length} exercises • ${currentWorkout.rounds} rounds`;
+  document.getElementById("exerciseImage").src = "";
+  
+  document.getElementById("currentRound").textContent = "1";
+  document.getElementById("currentExercise").textContent = "1";
+}
+
+function playBeep() {
+  // Create a simple beep sound
+  const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+  
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+  
+  oscillator.frequency.value = 800;
+  oscillator.type = 'sine';
+  
+  gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+  gainNode.gain.linearRampToValueAtTime(0.1, audioContext.currentTime + 0.01);
+  gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.5);
+  
+  oscillator.start(audioContext.currentTime);
+  oscillator.stop(audioContext.currentTime + 0.5);
+}
+
+// Event listeners
+window.onclick = function(event) {
+  const modal = document.getElementById('exerciseModal');
+  if (event.target === modal) {
+    closeExerciseModal();
+  }
+}
+
+// Initialize app when page loads
+document.addEventListener('DOMContentLoaded', init);
+</script>
